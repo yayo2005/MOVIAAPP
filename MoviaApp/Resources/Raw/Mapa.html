@@ -1,0 +1,438 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapa MOVIA</title>
+
+    <!-- Mapbox -->
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg: #f8f8f8;
+            --text: #111;
+            --accent: #5b4bff;
+        }
+
+        body.dark {
+            --bg: #0e0e10;
+            --text: #f1f1f1;
+            --accent: #b7a7ff;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: "Inter", "Poppins", sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow: hidden;
+        }
+
+        #map {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 100%;
+        }
+
+        .header {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            z-index: 10;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .toggle {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            z-index: 10;
+            background: var(--accent);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            padding: 6px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .locate {
+            position: absolute;
+            bottom: 80px;
+            right: 20px;
+            z-index: 10;
+            background: var(--accent);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .status {
+            position: absolute;
+            bottom: 15px;
+            left: 20px;
+            font-size: 13px;
+            opacity: 0.8;
+            background-color: rgba(0, 0, 0, 0.3);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 8px;
+            backdrop-filter: blur(5px);
+        }
+
+        .search-bar {
+            position: absolute;
+            top: 60px;
+            left: 20px;
+            z-index: 10;
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            width: 260px;
+        }
+
+            .search-bar input {
+                width: 100%;
+                padding: 6px;
+                font-size: 14px;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                outline: none;
+            }
+
+        #suggestions {
+            margin-top: 6px;
+            font-size: 13px;
+            color: #333;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .suggestion {
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 6px;
+        }
+
+            .suggestion:hover {
+                background-color: #eee;
+            }
+
+        .traffic-btn {
+            position: absolute;
+            top: 15px;
+            right: 70px; /* Ajustado para no chocar con el tema */
+            z-index: 10;
+            background: var(--accent);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 18px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0,0,0,0.25);
+        }
+
+    </style>
+</head>
+
+
+<body>
+    <div class="header">MOVIA Map</div>
+    <button class="toggle" id="themeToggle">☀️</button>
+    <button class="locate" id="locateBtn">📍</button>
+    <button id="trafficToggle" class="traffic-btn">🚦</button>
+
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Buscar lugar, calle o punto de interés..." autocomplete="off" />
+        <div id="suggestions"></div>
+    </div>
+
+    <div id="map"></div>
+    <div class="status" id="status">Obteniendo ubicación...</div>
+
+    <script>
+        mapboxgl.accessToken = "pk.eyJ1IjoieWF5bzg1IiwiYSI6ImNtaDV1dnF4YzBjanAybG9lbTYyZXJxdTUifQ.CzX-g67-XRtZzMig8ujCFQ";
+
+        let isDarkMode = false;
+        let map;
+        let userMarker;
+        let lastCoords = null;
+        let popup;
+
+        function initMap() {
+            map = new mapboxgl.Map({
+                container: 'map',
+                style: "mapbox://styles/mapbox/light-v11",
+                center: [-100.3161, 25.6866],
+                zoom: 13
+            });
+
+            map.addControl(new mapboxgl.NavigationControl());
+
+
+
+
+
+            const markerEl = document.createElement('div');
+            markerEl.style.width = '15px';
+            markerEl.style.height = '15px';
+            markerEl.style.borderRadius = '50%';
+            markerEl.style.backgroundColor = '#5b4bff';
+            markerEl.style.boxShadow = '0 0 10px rgba(91,75,255,0.7)';
+            userMarker = new mapboxgl.Marker(markerEl).setLngLat([-100.3161, 25.6866]).addTo(map);
+
+            if ("geolocation" in navigator) {
+                navigator.geolocation.watchPosition(
+                    (pos) => {
+                        const lng = pos.coords.longitude;
+                        const lat = pos.coords.latitude;
+                        lastCoords = [lng, lat];
+                        userMarker.setLngLat(lastCoords);
+                        document.getElementById("status").textContent = `📍 Lat: ${lat.toFixed(5)}, Lng: ${lng.toFixed(5)}`;
+                    },
+                    (err) => {
+                        document.getElementById("status").textContent = "No se pudo obtener la ubicación.";
+                        console.error("Error ubicación:", err);
+                    },
+                    { enableHighAccuracy: true, maximumAge: 1000 }
+                );
+            }
+        }
+
+        // Cambiar tema sin reiniciar mapa
+        document.getElementById("themeToggle").addEventListener("click", () => {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle("dark", isDarkMode);
+            document.getElementById("themeToggle").textContent = isDarkMode ? "🌙" : "☀️";
+            const styleUrl = isDarkMode ? "mapbox://styles/mapbox/dark-v11" : "mapbox://styles/mapbox/light-v11";
+            map.setStyle(styleUrl);
+
+            map.on("style.load", () => {
+                // Restaurar marker y popup
+                if (lastCoords) userMarker.setLngLat(lastCoords).addTo(map);
+                if (popup) popup.addTo(map);
+
+
+            });
+
+        });
+
+        document.getElementById("locateBtn").addEventListener("click", () => {
+            if (lastCoords) map.flyTo({ center: lastCoords, zoom: 14, essential: true });
+        });
+
+        // 🔍 AUTOCOMPLETADO Y BÚSQUEDA DIRECTA
+        const searchInput = document.getElementById("searchInput");
+        const suggestions = document.getElementById("suggestions");
+        let debounceTimer;
+
+        async function fetchSuggestions(query) {
+            const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?autocomplete=true&proximity=-100.3161,25.6866&types=poi,place,neighborhood,address,locality&access_token=${mapboxgl.accessToken}`;
+            const response = await fetch(url);
+            const data = await response.json();
+            return data.features;
+        }
+
+        searchInput.addEventListener("input", () => {
+            clearTimeout(debounceTimer);
+            const query = searchInput.value.trim();
+            if (query.length < 2) {
+                suggestions.innerHTML = "";
+                return;
+            }
+
+            debounceTimer = setTimeout(async () => {
+                const features = await fetchSuggestions(query);
+                if (features.length === 0) {
+                    suggestions.innerHTML = "<div class='suggestion'>Sin resultados</div>";
+                    return;
+                }
+
+                const sorted = features.sort((a, b) => {
+                    const aIsMTY = a.place_name.toLowerCase().includes("monterrey");
+                    const bIsMTY = b.place_name.toLowerCase().includes("monterrey");
+                    return bIsMTY - aIsMTY;
+                });
+
+                suggestions.innerHTML = sorted.slice(0, 6)
+                    .map(f => `<div class="suggestion" data-lng="${f.center[0]}" data-lat="${f.center[1]}" data-name="${f.text}">${f.place_name}</div>`)
+                    .join("");
+            }, 400);
+        });
+
+        // Al hacer clic en sugerencia
+        suggestions.addEventListener("click", (e) => {
+            if (!e.target.classList.contains("suggestion")) return;
+            const lng = parseFloat(e.target.dataset.lng);
+            const lat = parseFloat(e.target.dataset.lat);
+            const name = e.target.dataset.name;
+
+            if (popup) popup.remove();
+            popup = new mapboxgl.Popup({ offset: 25 })
+                .setLngLat([lng, lat])
+                .setHTML(`<strong>${name}</strong>`)
+                .addTo(map);
+
+            map.flyTo({ center: [lng, lat], zoom: 15 });
+            userMarker.setLngLat([lng, lat]);
+            suggestions.innerHTML = "";
+            searchInput.value = e.target.textContent;
+        });
+
+        // Buscar al presionar Enter
+        searchInput.addEventListener("keydown", async (e) => {
+            if (e.key === "Enter") {
+                const query = searchInput.value.trim();
+                if (!query) return;
+                const features = await fetchSuggestions(query);
+                if (features.length > 0) {
+                    const { center, text } = features[0];
+                    const [lng, lat] = center;
+
+                    if (popup) popup.remove();
+                    popup = new mapboxgl.Popup({ offset: 25 })
+                        .setLngLat(center)
+                        .setHTML(`<strong>${text}</strong>`)
+                        .addTo(map);
+
+                    map.flyTo({ center, zoom: 15 });
+                    userMarker.setLngLat(center);
+                }
+                suggestions.innerHTML = "";
+            }
+        });
+
+        initMap();
+
+
+
+
+
+        let trafficVisible = false; // ⛔ inicia apagado
+
+        document.getElementById("trafficToggle").addEventListener("click", () => {
+            trafficVisible = !trafficVisible;
+
+            if (trafficVisible) {
+                // Si no existe la capa, la creamos
+                if (!map.getSource("traffic")) {
+                    map.addSource("traffic", {
+                        type: "vector",
+                        url: "mapbox://mapbox.mapbox-traffic-v1"
+                    });
+
+                    map.addLayer({
+                        id: "traffic",
+                        type: "line",
+                        source: "traffic",
+                        "source-layer": "traffic",
+                        paint: {
+                            "line-color": [
+                                "match",
+                                ["get", "congestion"],
+                                "severe", "#ff0000",
+                                "heavy", "#ff6600",
+                                "moderate", "#ffcc00",
+                                "#00ff00"
+                            ],
+                            "line-width": 3
+                        }
+                    });
+                } else {
+                    map.setLayoutProperty("traffic", "visibility", "visible");
+                }
+
+                document.getElementById("trafficToggle").textContent = "🚦";
+            } else {
+                if (map.getLayer("traffic")) {
+                    map.setLayoutProperty("traffic", "visibility", "none");
+                }
+                document.getElementById("trafficToggle").textContent = "🚦";
+            }
+        });
+
+
+        // MARCAR UBICACIÓN
+        function marcarUbicacion(lat, lon) {
+            if (window.userMarker) map.removeLayer(window.userMarker);
+
+            window.userMarker = new mapboxgl.Marker({ color: "blue" })
+                .setLngLat([lon, lat])
+                .addTo(map);
+
+            map.flyTo({ center: [lon, lat], zoom: 14 });
+        }
+
+        // MARCAR DESTINO
+        function marcarDestino(lat, lon) {
+            if (window.destMarker) map.removeLayer(window.destMarker);
+
+            window.destMarker = new mapboxgl.Marker({ color: "green" })
+                .setLngLat([lon, lat])
+                .addTo(map);
+        }
+
+        // PINTAR LÍNEA DE LA RUTA
+        function pintarRuta(coordList) {
+            if (map.getSource('ruta96')) {
+                map.getSource('ruta96').setData({
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "LineString",
+                        "coordinates": coordList.map(c => [c.lon, c.lat])
+                    }
+                });
+                return;
+            }
+
+            map.addSource('ruta96', {
+                "type": "geojson",
+                "data": {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "LineString",
+                        "coordinates": coordList.map(c => [c.lon, c.lat])
+                    }
+                }
+            });
+
+            map.addLayer({
+                "id": "ruta96-line",
+                "type": "line",
+                "source": "ruta96",
+                "paint": {
+                    "line-color": "#6C4CFF",
+                    "line-width": 5
+                }
+            });
+        }
+
+
+
+    </script>
+
+    <!-- Turf para simplificar/operar geometrias -->
+    <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+
+
+
+
+
+
+</body>
+</html>

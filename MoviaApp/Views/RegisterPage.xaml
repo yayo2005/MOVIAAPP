@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MoviaApp.Views.RegisterPage"
+             BackgroundColor="Transparent"
+             Title="Registro">
+
+    <ContentPage.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#56207a" Offset="0.0" />
+            <GradientStop Color="#7565f5" Offset="1.0" />
+        </LinearGradientBrush>
+    </ContentPage.Background>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="30" Spacing="15" VerticalOptions="Center">
+
+            <Image Source="logoapp.png"
+                   HeightRequest="60"
+                   HorizontalOptions="Center" />
+
+            <Label Text="REGISTRO"
+                   FontFamily="Poppins-Bold"
+                   FontSize="20"
+                   TextColor="White"
+                   HorizontalOptions="Center"
+                   Margin="0,10,0,10" />
+
+            <!-- Campos -->
+            <Border StrokeShape="RoundRectangle 25" StrokeThickness="0" BackgroundColor="White" Padding="10,0">
+                <Entry x:Name="NombresEntry" Placeholder="Nombres" PlaceholderColor="#B0AFC7" TextColor="#333" />
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 25" StrokeThickness="0" BackgroundColor="White" Padding="10,0">
+                <Entry x:Name="ApellidosEntry" Placeholder="Apellidos" PlaceholderColor="#B0AFC7" TextColor="#333" />
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 25" StrokeThickness="0" BackgroundColor="White" Padding="10,0">
+                <Entry x:Name="EdadEntry" Placeholder="Edad" Keyboard="Numeric" PlaceholderColor="#B0AFC7" TextColor="#333" />
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 25" StrokeThickness="0" BackgroundColor="White" Padding="10,0">
+                <Entry x:Name="MunicipioEntry" Placeholder="Municipio de residencia" PlaceholderColor="#B0AFC7" TextColor="#333" />
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 25" StrokeThickness="0" BackgroundColor="White" Padding="10,0">
+                <Entry x:Name="CorreoEntry" Placeholder="Correo electrónico" Keyboard="Email" PlaceholderColor="#B0AFC7" TextColor="#333" />
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 25" StrokeThickness="0" BackgroundColor="White" Padding="10,0">
+                <Entry x:Name="UsuarioEntry" Placeholder="Usuario" PlaceholderColor="#B0AFC7" TextColor="#333" />
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 25" StrokeThickness="0" BackgroundColor="White" Padding="10,0">
+                <Entry x:Name="ContrasenaEntry" Placeholder="Contraseña" IsPassword="True" PlaceholderColor="#B0AFC7" TextColor="#333" />
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 25" StrokeThickness="0" BackgroundColor="White" Padding="10,0">
+                <Entry x:Name="ConfirmarContrasenaEntry" Placeholder="Confirmar contraseña" IsPassword="True" PlaceholderColor="#B0AFC7" TextColor="#333" />
+            </Border>
+
+            <Button Text="LISTO"
+                    Clicked="OnRegisterClicked"
+                    BackgroundColor="#B8FF3C"
+                    TextColor="White"
+                    FontFamily="Poppins-Bold"
+                    CornerRadius="10"
+                    HeightRequest="45"
+                    Margin="0,20,0,0" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

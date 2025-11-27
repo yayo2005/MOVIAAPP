@@ -1,0 +1,103 @@
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MoviaApp.Views.LoginPage">
+
+    <ContentPage.Background>
+        <LinearGradientBrush StartPoint="1,0" EndPoint="0,1">
+            <GradientStop Color="#4731d8" Offset="1.0" />
+            <GradientStop Color="#b296dc" Offset="0.1" />
+        </LinearGradientBrush>
+    </ContentPage.Background>
+
+    <ScrollView>
+        <VerticalStackLayout
+            Spacing="20"
+            Padding="30,60"
+            VerticalOptions="Center">
+
+            <!-- Logo -->
+            <Image Source="logoapp.png"
+                   HeightRequest="80"
+                   HorizontalOptions="End"
+                   Margin="0,10,0,10" />
+
+            <Label Text="INICIAR SESIÓN"
+                   FontFamily="Poppins-Bold"
+                   FontSize="22"
+                   TextColor="White"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,10" />
+
+            <!-- Inputs -->
+            <VerticalStackLayout Spacing="15" Margin="0,40,0,0">
+                <Border
+                    StrokeThickness="0"
+                    BackgroundColor="White"
+                    StrokeShape="RoundRectangle 20">
+                    <Entry
+                        x:Name="CorreoEntry"
+                        Placeholder="Correo electrónico"
+                        FontFamily="Montserrat-Regular"
+                        TextColor="Black"
+                        PlaceholderColor="#999" />
+                </Border>
+
+                <Border
+                    StrokeThickness="0"
+                    BackgroundColor="White"
+                    StrokeShape="RoundRectangle 20">
+                    <Entry
+                        x:Name="ContrasenaEntry"
+                        Placeholder="Contraseña"
+                        FontFamily="Montserrat-Regular"
+                        IsPassword="True"
+                        TextColor="Black"
+                        PlaceholderColor="#999" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Botones -->
+            <VerticalStackLayout Spacing="15" Margin="0,20,0,0">
+
+                <Button
+                    Text="INGRESAR"
+                    BackgroundColor="#D66FFF"
+                    TextColor="White"
+                    FontFamily="Poppins-Bold"
+                    CornerRadius="20"
+                    HeightRequest="50"
+                    Clicked="OnLoginClicked" />
+
+                <!-- Texto con enlace a registro -->
+                <Label HorizontalOptions="Center">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="¿Aún no tienes cuenta? " 
+                                  FontFamily="Poppins-Regular"
+                                  TextColor="#E0C7FF" />
+                            <Span Text="Regístrate"
+                                  TextDecorations="Underline"
+                                  FontFamily="Poppins-SemiBold"
+                                  TextColor="#ECA1FF">
+                                <Span.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnRegisterTapped" />
+                                </Span.GestureRecognizers>
+                            </Span>
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+
+                <Button
+                    Text="MOVIA Conductor"
+                    BackgroundColor="#9C6AFF"
+                    TextColor="White"
+                    FontFamily="Poppins-SemiBold"
+                    CornerRadius="20"
+                    HeightRequest="50"
+                    Clicked="OnDriverLoginClicked" />
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

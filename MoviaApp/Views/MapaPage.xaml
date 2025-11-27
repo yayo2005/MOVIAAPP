@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MoviaApp.Views.MapaPage"
+    BackgroundColor="White">
+
+    <Grid>
+
+        <!-- MAPA -->
+        <WebView x:Name="MapWebView"
+                 Source="mapa.html"
+                 BackgroundColor="Transparent"
+                 Grid.Row="0" />
+
+        <!-- OVERLAY DE RUTAS -->
+        <ScrollView VerticalOptions="End" Margin="20">
+            <VerticalStackLayout Spacing="12">
+
+                <!-- RUTA 96 -->
+                <Border BackgroundColor="#6C3BFF"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="14">
+                    <Grid ColumnDefinitions="Auto, *">
+                        <Label Text="RUTA 96"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                        <Image Grid.Column="1"
+                               Source="bus_blanco.png"
+                               HeightRequest="40"
+                               HorizontalOptions="End" />
+                    </Grid>
+                </Border>
+
+                <!-- RUTA 107 -->
+                <Border BackgroundColor="#6C3BFF"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="14">
+                    <Grid ColumnDefinitions="Auto, *">
+                        <Label Text="RUTA 107"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                        <Image Grid.Column="1"
+                               Source="bus_blanco.png"
+                               HeightRequest="40"
+                               HorizontalOptions="End" />
+                    </Grid>
+                </Border>
+
+                <!-- RUTA 601 -->
+                <Border BackgroundColor="#6C3BFF"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="14">
+                    <Grid ColumnDefinitions="Auto, *">
+                        <Label Text="RUTA 601"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                        <Image Grid.Column="1"
+                               Source="bus_blanco.png"
+                               HeightRequest="40"
+                               HorizontalOptions="End" />
+                    </Grid>
+                </Border>
+
+                <!-- RUTA 203 -->
+                <Border BackgroundColor="#6C3BFF"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="14">
+                    <Grid ColumnDefinitions="Auto, *">
+                        <Label Text="RUTA 203"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                        <Image Grid.Column="1"
+                               Source="bus_blanco_colores.png"
+                               HeightRequest="40"
+                               HorizontalOptions="End" />
+                    </Grid>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+
+</ContentPage>
+
+    
+    

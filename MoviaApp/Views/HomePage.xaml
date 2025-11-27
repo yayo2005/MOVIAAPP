@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MoviaApp.Views.HomePage"
+    BackgroundColor="Transparent">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="0">
+
+            <!-- HEADER -->
+            <Grid HeightRequest="230">
+                <Grid.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#6C46CF" Offset="0.1" />
+                        <GradientStop Color="#A37BFF" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Grid.Background>
+
+                <Grid Padding="20" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+
+                    <Image Source="logoapp.png"
+                           HeightRequest="40"
+                           Grid.Row="0"
+                           Grid.Column="0"
+                           HorizontalOptions="Start" />
+
+                    <Image Source="user_icon.png"
+                           HeightRequest="36"
+                           Grid.Row="0"
+                           Grid.Column="1"
+                           HorizontalOptions="End" />
+
+                    <VerticalStackLayout Grid.Row="1" Grid.ColumnSpan="2" Margin="0,15,0,0">
+                        <Label Text="Un gusto"
+                               FontFamily="Poppins-Regular"
+                               FontSize="16"
+                               TextColor="White" />
+                        <Label Text="{Binding UsernameDisplay}"
+                               FontFamily="Poppins-SemiBold"
+                               FontSize="20"
+                               TextColor="White" />
+                    </VerticalStackLayout>
+
+                    <Image Source="torre_mitera.png"
+                           HeightRequest="150"
+                           Grid.RowSpan="2"
+                           Grid.Column="1"
+                           Margin="0,40,10,0"
+                           Opacity="0.85" />
+                </Grid>
+            </Grid>
+
+            <!-- BUSCADOR Y BLOQUES -->
+            <VerticalStackLayout Padding="16,0" Spacing="14">
+
+                <Label Text="¿A DÓNDE VAMOS?"
+                       FontFamily="Poppins-SemiBold"
+                       FontSize="13"
+                       TextColor="#3D2A7B" />
+
+                <!-- Buscador -->
+                <Grid ColumnDefinitions="Auto,*,Auto"
+                      BackgroundColor="White"
+                      HeightRequest="48"
+                      Padding="10">
+                    <Image Source="search.png"
+                           HeightRequest="20"
+                           VerticalOptions="Center" />
+
+                    <Entry x:Name="SearchEntry"
+                           Grid.Column="1"
+                           Placeholder="Buscar destino"
+                           FontFamily="Montserrat-Regular"
+                           VerticalOptions="Center"
+                           BackgroundColor="Transparent"
+                           TextChanged="OnSearchTextChanged" />
+
+                    <Image Source="arrow_down.png"
+                           Grid.Column="2"
+                           HeightRequest="18"
+                           VerticalOptions="Center" />
+                </Grid>
+
+                <!-- Lista de sugerencias -->
+                <CollectionView x:Name="SuggestionsList"
+                                SelectionMode="Single"
+                                SelectionChanged="OnSuggestionSelected"
+                                IsVisible="False">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Padding="10">
+                                <Label Text="{Binding Place_name}"
+                                       FontFamily="Montserrat-Regular"
+                                       FontSize="14" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- Mapa -->
+                <WebView x:Name="MapWebView"
+                         HeightRequest="0"
+                         IsVisible="False" />
+
+                <!-- Saldo -->
+                <HorizontalStackLayout VerticalOptions="Center" Spacing="12">
+                    <Label Text="Saldo actual:"
+                           FontFamily="Poppins-SemiBold"
+                           FontSize="15"
+                           TextColor="#1E1E1E"
+                           VerticalOptions="Center" />
+                    <Button Text="{Binding Saldo}"
+                            BackgroundColor="#7C4DFF"
+                            TextColor="White"
+                            FontFamily="Poppins-SemiBold"
+                            CornerRadius="18"
+                            HeightRequest="36" />
+                </HorizontalStackLayout>
+
+                <!-- Bono -->
+                <Border BackgroundColor="#7C4DFF"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 20"
+                        Padding="16">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout>
+                            <Label Text="2 VIAJES MÁS Y"
+                                   TextColor="White"
+                                   FontFamily="Poppins-SemiBold"
+                                   FontSize="13" />
+                            <Label Text="TENDRÁS UN VIAJE GRATIS"
+                                   TextColor="White"
+                                   FontFamily="Poppins-Bold"
+                                   FontSize="16" />
+                        </VerticalStackLayout>
+                        <Image Source="bus_reward.png"
+                               Grid.Column="1"
+                               HeightRequest="64"
+                               HorizontalOptions="End" />
+                    </Grid>
+                </Border>
+
+                <!-- Viajes -->
+                <Border BackgroundColor="#ECE5FF"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="12">
+                    <Label Text="{Binding ViajesCountText}"
+                           FontFamily="Poppins-SemiBold"
+                           FontSize="14"
+                           TextColor="#3A2E6E" />
+                </Border>
+
+                <!-- Clima -->
+                <Border BackgroundColor="#E8E8FF"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="10"
+                        HorizontalOptions="Start">
+                    <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                        <Image Source="sun_cloud.png" HeightRequest="38" />
+                        <Label Text="{Binding Temperature}"
+                               FontFamily="Poppins-Bold"
+                               FontSize="22"
+                               TextColor="#3D2A7B" />
+                    </HorizontalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="14" Color="Transparent" />
+
+            <!-- Navegación -->
+            <Grid HeightRequest="72"
+                  BackgroundColor="#6A4FBF"
+                  Padding="14"
+                  ColumnDefinitions="*,*,*,*,*">
+                <Image Source="home_icon.png" HeightRequest="22" Grid.Column="0" HorizontalOptions="Center">
+                    <Image.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNavHome" />
+                    </Image.GestureRecognizers>
+                </Image>
+                <Image Source="routes_icon.png" HeightRequest="22" Grid.Column="1" HorizontalOptions="Center">
+                    <Image.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNavRoutes" />
+                    </Image.GestureRecognizers>
+                </Image>
+                <Image Source="map_icon.png" HeightRequest="22" Grid.Column="2" HorizontalOptions="Center">
+                    <Image.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNavMap" />
+                    </Image.GestureRecognizers>
+                </Image>
+                <Image Source="ticket_icon.png" HeightRequest="22" Grid.Column="3" HorizontalOptions="Center">
+                    <Image.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNavTicket" />
+                    </Image.GestureRecognizers>
+                </Image>
+                <Image Source="settings_icon.png" HeightRequest="22" Grid.Column="4" HorizontalOptions="Center">
+                    <Image.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNavSettings" />
+                    </Image.GestureRecognizers>
+                </Image>
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
